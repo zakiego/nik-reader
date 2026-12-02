@@ -234,7 +234,6 @@ export const Predict = () => {
       setKecamatan(c);
       setGender(pick(GENDER.map((g) => g.value)));
       setBirthDate(randomBirthDate());
-      track("nik-randomize");
     } catch {
       // The region chunk failed to load; the provinsi field shows the retry.
       provinsiQuery.refetch();
