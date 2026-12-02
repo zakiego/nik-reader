@@ -4,7 +4,6 @@ import { Predict } from "~/components/pages/Predict";
 import { Read } from "~/components/pages/Read";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
-import { track } from "~/lib/analytics";
 import { Feature } from "~/lib/const";
 import { TOOL_PARAMS, getParam, replaceParams } from "~/lib/url-query";
 
@@ -31,7 +30,6 @@ export const NikTool = ({ initial = "read" }: { initial?: Feature }) => {
 
   const switchTab = (next: string) => {
     setTab(next as Feature);
-    track("tab-switch", { tab: next as Feature });
     // The inactive tab unmounts and loses its input, so its params go too.
     replaceParams(
       router,

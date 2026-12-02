@@ -1,5 +1,3 @@
-import type { Feature } from "~/lib/const";
-
 /**
  * Custom events for the self-hosted Umami tracker loaded in `_document.tsx`,
  * keyed by name with the data each one carries. They show up under Events for
@@ -9,20 +7,19 @@ import type { Feature } from "~/lib/const";
  * Event data never holds the NIK or anything decoded from it (region, gender,
  * birth date). The site promises the NIK isn't stored, and that covers
  * analytics too.
+ *
+ * Don't add an event that fires on every read, randomize or tab switch. A few
+ * bulk users run tens of thousands of reads a month, and those three events
+ * were 76% of all events in the Umami database (November 2026). Page views
+ * already count tool usage.
  */
 type Events = {
-  /** A NIK was read. `missing` lists the fields that didn't decode, or "none". */
-  "nik-read": { missing: string };
   /** Reading threw, most likely because the region chunk failed to load. */
   "nik-read-error": { error: string };
-  /** The generator picked a random region, gender and birth date. */
-  "nik-randomize": undefined;
   /** A read result was copied to the clipboard. */
   "nik-copy": undefined;
   /** The generator preview filled in: region, gender and birth date are set. */
   "nik-generate": undefined;
-  /** The home page tool switched tabs. */
-  "tab-switch": { tab: Feature };
   /** An FAQ answer was opened. */
   "faq-open": { question: string };
   /**
