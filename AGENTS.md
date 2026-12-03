@@ -4,7 +4,7 @@
 
 NIK Reader (nik.zakiego.com) decodes an Indonesian NIK (16-digit Nomor Induk Kependudukan) into province, regency/city, district, gender and birth date, and generates sample NIKs. Copy is Bahasa Indonesia; code, comments and commits are English.
 
-- Next.js 13.4.7, **Pages Router** (`pages/`), React 18, TypeScript.
+- Next.js 15.5, **Pages Router** (`pages/`), React 18, TypeScript.
 - Tailwind CSS **v3** with shadcn/ui (new-york, Radix base) in `components/ui`.
 - React Query for the read mutation and the region lists, react-hook-form + zod for the reader form.
 - Deployed to Cloudflare Pages with `@cloudflare/next-on-pages`.
@@ -59,7 +59,7 @@ API routes use `export const config = { runtime: "edge" }` because next-on-pages
 - Mono palette: warm white, near-black, warm grays, no accent color; red only for errors. Light and dark follow the system. Tokens are OKLCH channels in `styles/globals.css`, mapped in `tailwind.config.js`. Use semantic classes (`bg-background`, `text-muted-foreground`), never raw colors.
 - Build from shadcn components (`pnpm dlx shadcn@latest add <name>`), and restyle by editing the component's variants in `components/ui`, not with one-off class overrides.
 - Radius scale: 6px chips, 12px controls, 16px panels (`rounded-md`, `rounded-lg`/`rounded-xl`, `rounded-2xl`). Panels use a 1px border, no shadow.
-- Fonts: Public Sans and JetBrains Mono via `next/font` in `pages/_app.tsx`, set on `:root` so portalled popovers get them. Next 13.4's font list is old (no Geist).
+- Fonts: Public Sans and JetBrains Mono via `next/font` in `pages/_app.tsx`, set on `:root` so portalled popovers get them.
 - Tailwind is v3: v4-only syntax such as `[a]:hover:`, `has-data-[...]` or `@container` variants silently does nothing.
 - Inputs need a 16px font on phones to avoid iOS zoom. Hover styles only apply on hover-capable devices (`future.hoverOnlyWhenSupported`).
 - Visible UI changes need before/after screenshots, with production (nik.zakiego.com) as the "before".
