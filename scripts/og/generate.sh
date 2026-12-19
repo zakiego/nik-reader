@@ -12,7 +12,7 @@ ab() { agent-browser --session "$session" "$@"; }
 trap 'ab close >/dev/null 2>&1 || true' EXIT
 
 ab set viewport 1200 630 >/dev/null
-for page in home tanggal-lahir generator panduan; do
+for page in home tanggal-lahir generator panduan kode-wilayah; do
   ab open "$template?page=$page" >/dev/null
   ab wait 600 >/dev/null
   ab screenshot "$root/public/og/$page.png" >/dev/null
