@@ -120,7 +120,7 @@ export const OpenToWork = () => {
             track("open-to-work-reopen");
           }}
           className={cn(
-            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 size-14 rounded-full p-1 shadow-lg shadow-black/10 sm:bottom-6 sm:right-6",
+            "fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-40 size-11 rounded-full p-0.5 shadow-lg shadow-black/10 sm:bottom-6 sm:right-6",
             // Arrives just after the dialog finishes closing.
             bubble === "enter" && "animate-rise-in [animation-delay:150ms]",
           )}
@@ -131,7 +131,7 @@ export const OpenToWork = () => {
           </Avatar>
           <span
             aria-hidden="true"
-            className="absolute -left-1 -top-1 text-base leading-none"
+            className="absolute -left-1.5 -top-1.5 origin-[70%_70%] animate-wave-idle text-sm leading-none"
           >
             👋
           </span>

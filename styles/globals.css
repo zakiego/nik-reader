@@ -156,6 +156,7 @@
 
   .animate-accordion-down,
   .animate-wave,
+  .animate-wave-idle,
   .animate-draw-x {
     animation: none !important;
   }
