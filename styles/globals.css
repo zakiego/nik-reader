@@ -155,7 +155,8 @@
   }
 
   .animate-accordion-down,
-  .animate-wave {
+  .animate-wave,
+  .animate-draw-x {
     animation: none !important;
   }
 

@@ -119,9 +119,30 @@ export const OpenToWork = () => {
               👋
             </span>
           </DialogTitle>
-          <DialogDescription className="text-balance">
-            Aku lagi open to work. Kalau tim kamu butuh orang buat bikin web,
-            aku siap bantu. Yuk ngobrol, siapa tahu cocok
+          <DialogDescription className="text-balance leading-relaxed">
+            Aku lagi{" "}
+            <span className="relative inline-block whitespace-nowrap font-medium text-foreground">
+              open to work
+              {/* A zigzag underline that draws itself in once. */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 96 6"
+                preserveAspectRatio="none"
+                className="absolute -bottom-1 left-0 h-1 w-full animate-draw-x overflow-visible"
+              >
+                <polyline
+                  points="0,5 6,1 12,5 18,1 24,5 30,1 36,5 42,1 48,5 54,1 60,5 66,1 72,5 78,1 84,5 90,1 96,5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </svg>
+            </span>
+            . Kalau tim kamu butuh orang buat bikin web, aku siap bantu. Yuk
+            ngobrol, siapa tahu cocok
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:justify-center sm:gap-0">
