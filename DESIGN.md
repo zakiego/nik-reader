@@ -37,6 +37,7 @@ The visual system for NIK Reader. Tokens live in `styles/globals.css`; Tailwind 
 - Generator: the NIK as one mono line (unknown digits as a faint dot), "Acak" and "Salin", then region comboboxes (Popover + Command), a gender toggle and a date input.
 - Tool panels are a `Card`; the home page puts `Tabs` in the card header.
 - FAQ is an `Accordion` with force-mounted answers. Related pages are an `ItemGroup`.
+- Open to work: a `Dialog` shown once per visitor, 2.5s after load, never over a NIK result or while typing (`components/site/OpenToWork.tsx`). Photo, "Hi, aku Zaki" with a native 👋 that waves once, one short paragraph, then "Nanti aja" and "Kenalan yuk" (resume).
 
 ## Motion
 
@@ -52,3 +53,7 @@ Bahasa Indonesia, sentence case, as short as possible. Controls name their actio
 
 - Icons: `scripts/generate-icons.py` (needs Chrome).
 - OG cards: `scripts/og/template.html` rendered by `scripts/og/generate.sh` into `public/og/<page>.png`. The card title is the page's h1.
+
+## Decisions
+
+- 2026-12-19, open-to-work popup. Round 1 (explicit "lagi cari kerja"): Dialog, Sudut (corner card), Pita (top strip), Kartu (pitch as NIK-style rows), Pil (chip that expands). Rejected: "JANGAN EKSPLISIT, buat implisit, ada foto juga". Round 2 (implicit, with photo): Sapa, Paraf, Catatan, Kartu, Pita. Rejected the "yang bikin NIK Reader" angle: "GAUSAH YANG BIKIN NIK READER. Coba bikin lebih friendly". Round 3 kept Catatan (modal with a big photo and a personal note), with "Catatan bagus, tapi aku mau lebih friendly, ada animasi, ada icon wave", then "apple emoji" for the wave. Copy written together: "Aku lagi open to work. Kalau tim kamu butuh orang buat bikin web, aku siap bantu. Yuk ngobrol, siapa tahu cocok." The button goes to resume.zakiego.com.
