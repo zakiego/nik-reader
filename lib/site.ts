@@ -13,6 +13,7 @@ export const SITE = {
   locale: "id_ID",
   author: "Zakiego",
   authorUrl: "https://zakiego.com",
+  resumeUrl: "https://resume.zakiego.com",
   twitter: "@zakiego",
   /** Used for Article structured data (dates the guide content is valid for). */
   datePublished: "2024-01-01",

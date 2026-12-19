@@ -154,7 +154,8 @@
     --tw-exit-translate-y: -50% !important;
   }
 
-  .animate-accordion-down {
+  .animate-accordion-down,
+  .animate-wave {
     animation: none !important;
   }
 

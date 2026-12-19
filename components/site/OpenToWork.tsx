@@ -1,0 +1,149 @@
+import { ArrowUpRightIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import { Button } from "~/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { track } from "~/lib/analytics";
+import { markOpenToWorkSeen, shouldShowOpenToWork } from "~/lib/open-to-work";
+import { SITE } from "~/lib/site";
+
+/** Let the page settle and the visitor get their bearings first. */
+const OPEN_DELAY_MS = 2500;
+
+const PHOTO = "/zakiego.webp";
+
+/** A dialog that steals focus mid-typing loses the NIK they were entering. */
+const isTyping = () => {
+  const el = document.activeElement;
+  return (
+    el instanceof HTMLInputElement ||
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLElement && el.isContentEditable)
+  );
+};
+
+/**
+ * A NIK result is what the visitor came for, so the dialog never covers one.
+ * A `?nik=` link reads on its own, so it counts too.
+ */
+const isShowingResult = () =>
+  new URLSearchParams(window.location.search).has("nik") ||
+  document.getElementById("result-heading") !== null;
+
+const getStore = () => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * A friendly hello from Zaki, shown once per visitor: open to work, with a
+ * link to the resume.
+ */
+export const OpenToWork = () => {
+  const [open, setOpen] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!shouldShowOpenToWork(getStore())) return;
+
+    // Load the photo now, so the dialog doesn't open on the "Z" fallback.
+    new Image().src = PHOTO;
+
+    let timer: ReturnType<typeof setTimeout>;
+    const onVisible = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", onVisible);
+      tryOpen();
+    };
+    const tryOpen = () => {
+      // A background tab would mark it seen with nobody looking.
+      if (document.hidden) {
+        document.addEventListener("visibilitychange", onVisible);
+        return;
+      }
+      // Wait out the typing, then try again a moment later.
+      if (isTyping()) {
+        timer = setTimeout(tryOpen, 1000);
+        return;
+      }
+      // Skip this page view; the flag stays unset, so the next one tries again.
+      if (isShowingResult()) return;
+      // Mark it before it shows, so a reload mid-dialog doesn't repeat it.
+      if (!markOpenToWorkSeen(getStore())) return;
+      setOpen(true);
+      track("open-to-work-view");
+    };
+    timer = setTimeout(tryOpen, OPEN_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent
+        ref={contentRef}
+        showCloseButton={false}
+        // Focus the dialog itself rather than a button, so screen readers
+        // announce it and no focus ring greets the visitor.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          contentRef.current?.focus();
+        }}
+        className="max-w-sm gap-5"
+      >
+        <Avatar className="size-16 border">
+          <AvatarImage src={PHOTO} alt="" className="object-cover" />
+          <AvatarFallback delayMs={600}>Z</AvatarFallback>
+        </Avatar>
+        <DialogHeader className="text-left">
+          <DialogTitle className="flex items-center gap-2 text-lg">
+            Hi, aku Zaki
+            {/* The native emoji, so Apple devices show Apple's wave. */}
+            <span
+              aria-hidden="true"
+              className="inline-block origin-[70%_70%] animate-wave font-normal"
+            >
+              👋
+            </span>
+          </DialogTitle>
+          <DialogDescription className="text-pretty">
+            Aku lagi open to work. Kalau tim kamu butuh orang buat bikin web,
+            aku siap bantu. Yuk ngobrol, siapa tahu cocok.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="gap-2 sm:gap-0">
+          <DialogClose asChild>
+            <Button variant="ghost" size="md">
+              Nanti aja
+            </Button>
+          </DialogClose>
+          <Button size="md" asChild>
+            <a
+              href={SITE.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="resume-click"
+              data-umami-event-location="open-to-work"
+            >
+              Kenalan yuk
+              <ArrowUpRightIcon aria-hidden="true" />
+            </a>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+};

@@ -27,6 +27,13 @@ type Events = {
    * from the `data-umami-event` attributes on the navbar and footer links.
    */
   "zakiego-click": { location: "navbar" | "footer" };
+  /** The open-to-work dialog was shown. It shows once per visitor. */
+  "open-to-work-view": undefined;
+  /**
+   * The resume link in the open-to-work dialog was clicked. Sent by the
+   * tracker from the link's `data-umami-event` attributes.
+   */
+  "resume-click": { location: "open-to-work" };
 };
 
 declare global {
