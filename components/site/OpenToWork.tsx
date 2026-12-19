@@ -104,12 +104,12 @@ export const OpenToWork = () => {
         }}
         className="max-w-sm gap-5"
       >
-        <Avatar className="size-16 border">
+        <Avatar className="mx-auto size-16 border">
           <AvatarImage src={PHOTO} alt="" className="object-cover" />
           <AvatarFallback delayMs={600}>Z</AvatarFallback>
         </Avatar>
-        <DialogHeader className="text-left">
-          <DialogTitle className="flex items-center gap-2 text-lg">
+        <DialogHeader className="text-center sm:text-center">
+          <DialogTitle className="flex items-center justify-center gap-2 text-lg">
             Hi, aku Zaki
             {/* The native emoji, so Apple devices show Apple's wave. */}
             <span
@@ -119,12 +119,12 @@ export const OpenToWork = () => {
               👋
             </span>
           </DialogTitle>
-          <DialogDescription className="text-pretty">
+          <DialogDescription className="text-balance">
             Aku lagi open to work. Kalau tim kamu butuh orang buat bikin web,
-            aku siap bantu. Yuk ngobrol, siapa tahu cocok.
+            aku siap bantu. Yuk ngobrol, siapa tahu cocok
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter className="gap-2 sm:justify-center sm:gap-0">
           <DialogClose asChild>
             <Button variant="ghost" size="md">
               Nanti aja
