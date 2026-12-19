@@ -3,6 +3,7 @@ import { Breadcrumbs } from "~/components/Breadcrumbs";
 import { Footer } from "~/components/Footer";
 import { Navbar } from "~/components/Navbar";
 import { RelatedLinks } from "~/components/content/RelatedLinks";
+import { OpenToWork } from "~/components/site/OpenToWork";
 import type { Crumb } from "~/lib/structured-data";
 
 /**
@@ -35,5 +36,6 @@ export const Layout = ({
       <RelatedLinks currentPath={currentPath} />
     </main>
     <Footer />
+    <OpenToWork />
   </div>
 );

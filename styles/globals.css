@@ -68,6 +68,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* A quick double tap on a label or input doesn't zoom the page; pinch
+       zoom still works. */
+    touch-action: manipulation;
     scrollbar-color: oklch(var(--foreground) / 0.25) transparent;
   }
 
@@ -141,7 +144,20 @@
     --tw-exit-translate-y: 0 !important;
   }
 
-  .animate-accordion-down {
+  /* A dialog is centered with translate(-50%, -50%), which the animation
+     keyframes replace. Keep that offset, or it fades in off-center and
+     slides into place. */
+  [role="dialog"][data-state] {
+    --tw-enter-translate-x: -50% !important;
+    --tw-enter-translate-y: -50% !important;
+    --tw-exit-translate-x: -50% !important;
+    --tw-exit-translate-y: -50% !important;
+  }
+
+  .animate-accordion-down,
+  .animate-wave,
+  .animate-wave-idle,
+  .animate-draw-x {
     animation: none !important;
   }
 

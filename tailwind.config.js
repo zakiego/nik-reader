@@ -81,6 +81,29 @@ module.exports = {
           from: { opacity: "0", transform: "scale(0.9)", filter: "blur(2px)" },
           to: { opacity: "1", transform: "scale(1)", filter: "blur(0)" },
         },
+        // A friendly hello: the hand swings back and forth, then rests.
+        wave: {
+          "0%,100%": { transform: "rotate(0deg)" },
+          "15%": { transform: "rotate(22deg)" },
+          "30%": { transform: "rotate(-10deg)" },
+          "45%": { transform: "rotate(20deg)" },
+          "60%": { transform: "rotate(-6deg)" },
+          "75%": { transform: "rotate(12deg)" },
+        },
+        // The corner bubble's hand: one quick wave, then a rest, on repeat.
+        "wave-idle": {
+          "0%,30%,100%": { transform: "rotate(0deg)" },
+          "5%": { transform: "rotate(22deg)" },
+          "10%": { transform: "rotate(-10deg)" },
+          "15%": { transform: "rotate(20deg)" },
+          "20%": { transform: "rotate(-6deg)" },
+          "25%": { transform: "rotate(12deg)" },
+        },
+        // An underline drawn from left to right.
+        "draw-x": {
+          from: { clipPath: "inset(-2px 100% -2px -2px)" },
+          to: { clipPath: "inset(-2px)" },
+        },
         "caret-blink": {
           "0%,70%,100%": { opacity: "1" },
           "20%,50%": { opacity: "0" },
@@ -99,6 +122,9 @@ module.exports = {
         fade: "fade var(--duration-base) var(--ease-out) both",
         "swap-in": "swap-in var(--duration-fast) var(--ease-out) both",
         "caret-blink": "caret-blink 1.1s ease-out infinite",
+        wave: "wave 1.2s ease-in-out 300ms 2 both",
+        "draw-x": "draw-x 700ms var(--ease-in-out) 450ms both",
+        "wave-idle": "wave-idle 4s ease-in-out 600ms infinite",
         "accordion-down": "accordion-down 200ms var(--ease-out)",
         "accordion-up": "accordion-up 160ms var(--ease-out)",
       },
