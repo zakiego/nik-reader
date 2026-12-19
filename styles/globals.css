@@ -68,6 +68,9 @@
   html {
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    /* A quick double tap on a label or input doesn't zoom the page; pinch
+       zoom still works. */
+    touch-action: manipulation;
     scrollbar-color: oklch(var(--foreground) / 0.25) transparent;
   }
 
