@@ -64,7 +64,10 @@
     @apply border-border;
   }
 
+  /* No double-tap zoom anywhere (iOS zooms any control without it); pinch
+     zoom still works. */
   html {
+    touch-action: manipulation;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
     scrollbar-color: oklch(var(--foreground) / 0.25) transparent;
