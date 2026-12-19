@@ -2,7 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import type { AppProps } from "next/app";
 import { JetBrains_Mono, Public_Sans } from "next/font/google";
-import { useState } from "react";
+import { useRouter } from "next/router";
+import { useEffect, useState } from "react";
+import { LANG_TAG, localeFromPath } from "~/lib/i18n";
 import "~/styles/globals.css";
 
 // Public Sans for the interface and prose: a plain, civic face that reads
@@ -25,6 +27,13 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   // client in state keeps a re-render from swapping it out and dropping the
   // cache with it.
   const [queryClient] = useState(() => new QueryClient());
+
+  // _document sets <html lang> on the server only. Switching language is a
+  // client-side navigation, so keep it in step here.
+  const lang = LANG_TAG[localeFromPath(useRouter().pathname)];
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   return (
     // Light until the visitor picks dark or system. The no-flash script

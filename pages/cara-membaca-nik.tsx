@@ -6,7 +6,7 @@ import { ContentSection } from "~/components/content/ContentSection";
 import { Faq } from "~/components/content/Faq";
 import { NikAnatomy } from "~/components/content/NikAnatomy";
 import { PageHero } from "~/components/content/PageHero";
-import { ROUTES } from "~/lib/routes";
+import { ROUTES, crumbsFor } from "~/lib/routes";
 import {
   type Crumb,
   type FaqItem,
@@ -18,10 +18,7 @@ import {
 
 const meta = ROUTES.guide;
 
-const CRUMBS: Crumb[] = [
-  { name: "Beranda", path: ROUTES.home.path },
-  { name: meta.navLabel, path: meta.path },
-];
+const CRUMBS: Crumb[] = crumbsFor("id", "guide");
 
 const FAQ: FaqItem[] = [
   {
@@ -49,26 +46,22 @@ const FAQ: FaqItem[] = [
 export default function CaraMembacaNik() {
   return (
     <>
-      <Seo
-        titleFull={meta.seoTitle}
-        description={meta.description}
-        path={meta.path}
-        ogImage={meta.ogImage}
-        ogHeading={meta.h1}
-      />
+      <Seo page="guide" />
       <JsonLd
         data={graph(
           breadcrumbSchema(CRUMBS),
           articleSchema({
+            locale: "id",
             title: meta.seoTitle,
             description: meta.description,
             path: meta.path,
+            image: meta.ogImage,
           }),
           faqSchema(FAQ),
         )}
       />
 
-      <Layout currentPath={meta.path} breadcrumbs={CRUMBS}>
+      <Layout page="guide" breadcrumbs={CRUMBS}>
         <PageHero title={meta.h1} lead="Arti tiap bagian dari 16 digit NIK." />
 
         <ContentSection title="Apa itu NIK?">

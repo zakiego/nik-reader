@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from "~/components/ui/dialog";
 import { track } from "~/lib/analytics";
+import { useMessages } from "~/lib/messages";
 import {
   hasSeenOpenToWork,
   markOpenToWorkSeen,
@@ -57,6 +58,7 @@ const getStore = () => {
  * corner, on later visits too, and opens the dialog again.
  */
 export const OpenToWork = () => {
+  const t = useMessages().openToWork;
   const [open, setOpen] = useState(false);
   /** "enter" right after closing the dialog; "static" on later page views. */
   const [bubble, setBubble] = useState<"hidden" | "enter" | "static">("hidden");
@@ -114,7 +116,7 @@ export const OpenToWork = () => {
       {bubble !== "hidden" && !open && (
         <Button
           variant="outline"
-          aria-label="Kenalan dengan Zaki"
+          aria-label={t.reopen}
           onClick={() => {
             setOpen(true);
             track("open-to-work-reopen");
@@ -155,7 +157,7 @@ export const OpenToWork = () => {
           </Avatar>
           <DialogHeader className="text-center sm:text-center">
             <DialogTitle className="flex items-center justify-center gap-2 text-lg">
-              Hi, aku Zaki
+              {t.title}
               {/* The native emoji, so Apple devices show Apple's wave. */}
               <span
                 aria-hidden="true"
@@ -165,9 +167,9 @@ export const OpenToWork = () => {
               </span>
             </DialogTitle>
             <DialogDescription className="text-balance leading-relaxed">
-              Aku lagi{" "}
+              {t.before}
               <span className="relative inline-block whitespace-nowrap font-medium text-foreground">
-                open to work
+                {t.highlight}
                 {/* A zigzag underline that draws itself in once. */}
                 <svg
                   aria-hidden="true"
@@ -186,14 +188,13 @@ export const OpenToWork = () => {
                   />
                 </svg>
               </span>
-              . Kalau tim kamu butuh orang buat bikin web, aku siap bantu. Yuk
-              ngobrol, siapa tahu cocok
+              {t.after}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:justify-center sm:gap-0">
             <DialogClose asChild>
               <Button variant="ghost" size="md">
-                Nanti aja
+                {t.later}
               </Button>
             </DialogClose>
             <Button size="md" asChild>
@@ -204,7 +205,7 @@ export const OpenToWork = () => {
                 data-umami-event="resume-click"
                 data-umami-event-location="open-to-work"
               >
-                Kenalan yuk
+                {t.cta}
                 <ArrowUpRightIcon aria-hidden="true" />
               </a>
             </Button>

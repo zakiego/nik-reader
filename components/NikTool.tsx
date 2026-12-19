@@ -5,6 +5,7 @@ import { Read } from "~/components/pages/Read";
 import { Card, CardContent, CardHeader } from "~/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Feature } from "~/lib/const";
+import { useMessages } from "~/lib/messages";
 import { TOOL_PARAMS, getParam, replaceParams } from "~/lib/url-query";
 
 /**
@@ -14,6 +15,7 @@ import { TOOL_PARAMS, getParam, replaceParams } from "~/lib/url-query";
  */
 export const NikTool = ({ initial = "read" }: { initial?: Feature }) => {
   const router = useRouter();
+  const t = useMessages();
   const [tab, setTab] = useState<Feature>(initial);
 
   // A generator link opens on the generator tab.
@@ -41,12 +43,12 @@ export const NikTool = ({ initial = "read" }: { initial?: Feature }) => {
     <Tabs value={tab} onValueChange={switchTab}>
       <Card>
         <CardHeader className="border-b p-3 sm:px-6 sm:py-4">
-          <TabsList aria-label="Mode NIK" className="w-full sm:w-fit">
+          <TabsList aria-label={t.tool.modeLabel} className="w-full sm:w-fit">
             <TabsTrigger value="read" className="flex-1 sm:flex-none">
-              Baca NIK
+              {t.tool.read}
             </TabsTrigger>
             <TabsTrigger value="predict" className="flex-1 sm:flex-none">
-              Generator
+              {t.tool.generate}
             </TabsTrigger>
           </TabsList>
         </CardHeader>

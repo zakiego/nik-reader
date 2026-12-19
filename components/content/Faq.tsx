@@ -6,6 +6,7 @@ import {
   AccordionTrigger,
 } from "~/components/ui/accordion";
 import { track } from "~/lib/analytics";
+import { useMessages } from "~/lib/messages";
 import type { FaqItem } from "~/lib/structured-data";
 
 /**
@@ -15,11 +16,12 @@ import type { FaqItem } from "~/lib/structured-data";
  */
 export const Faq = ({
   items,
-  title = "Pertanyaan yang sering ditanyakan",
+  title,
 }: {
   items: FaqItem[];
   title?: string;
 }) => {
+  const t = useMessages();
   const open = useRef<string[]>([]);
 
   return (
@@ -28,7 +30,7 @@ export const Faq = ({
         id="faq-heading"
         className="text-balance text-xl font-semibold tracking-[-0.015em] sm:text-[1.375rem]"
       >
-        {title}
+        {title ?? t.layout.faqTitle}
       </h2>
       <Accordion
         type="multiple"

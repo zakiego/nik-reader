@@ -21,6 +21,7 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Spinner } from "~/components/ui/spinner";
+import { type Messages, useMessages } from "~/lib/messages";
 import type { RegionOption } from "~/lib/region-client";
 import { cn } from "~/lib/utils";
 
@@ -30,8 +31,7 @@ import { cn } from "~/lib/utils";
  */
 export const RegionCombobox = ({
   id,
-  label,
-  noun,
+  copy,
   options,
   value,
   onChange,
@@ -42,19 +42,19 @@ export const RegionCombobox = ({
   onRetry,
 }: {
   id: string;
-  label: string;
-  /** Lowercase name used in the placeholder and search box. */
-  noun: string;
+  /** Label, placeholder, search and status copy for this level. */
+  copy: Messages["levels"]["provinsi"];
   options: RegionOption[];
   value: RegionOption | null;
   onChange: (option: RegionOption) => void;
   disabled?: boolean;
-  /** Why the field is disabled, e.g. "Pilih provinsi dulu." */
+  /** Why the field is disabled, e.g. "Pick a province first." */
   disabledHint?: string;
   isLoading?: boolean;
   isError?: boolean;
   onRetry?: () => void;
 }) => {
+  const t = useMessages();
   const [open, setOpen] = useState(false);
   const hintId = `${id}-hint`;
 
@@ -64,7 +64,7 @@ export const RegionCombobox = ({
       data-invalid={isError || undefined}
       className="gap-2"
     >
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id}>{copy.label}</FieldLabel>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
@@ -83,10 +83,10 @@ export const RegionCombobox = ({
                 !value && "text-muted-foreground",
               )}
             >
-              {value?.label ?? `Pilih ${noun}`}
+              {value?.label ?? copy.placeholder}
             </span>
             {isLoading ? (
-              <Spinner aria-label={`Memuat daftar ${noun}`} />
+              <Spinner aria-label={copy.loading} />
             ) : (
               <ChevronsUpDownIcon
                 aria-hidden="true"
@@ -100,10 +100,10 @@ export const RegionCombobox = ({
           className="w-[--radix-popover-trigger-width] min-w-64 p-0"
         >
           <Command>
-            <CommandInput placeholder={`Cari ${noun}…`} />
+            <CommandInput placeholder={copy.search} />
             <CommandList>
               <CommandEmpty>
-                {isLoading ? "Memuat…" : `${label} tidak ditemukan.`}
+                {isLoading ? t.combobox.loading : copy.empty}
               </CommandEmpty>
               <CommandGroup>
                 {options.map((option) => (
@@ -137,7 +137,7 @@ export const RegionCombobox = ({
       </Popover>
       {isError ? (
         <FieldError id={hintId} className="flex flex-wrap items-center gap-x-2">
-          Daftar {noun} gagal dimuat.
+          {copy.loadError}
           {onRetry && (
             <Button
               type="button"
@@ -146,7 +146,7 @@ export const RegionCombobox = ({
               className="h-auto p-0"
               onClick={onRetry}
             >
-              Coba lagi
+              {t.combobox.retry}
             </Button>
           )}
         </FieldError>

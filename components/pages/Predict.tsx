@@ -18,6 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { track } from "~/lib/analytics";
 import { copyText } from "~/lib/clipboard";
 import { GENDER } from "~/lib/gender";
+import { type Messages, useMessages } from "~/lib/messages";
 import { SEGMENTS } from "~/lib/nik-segments";
 import {
   type RegionOption,
@@ -84,13 +85,16 @@ const buildDigits = ({
 };
 
 /** What a screen reader hears for the preview: known parts read out, the rest named. */
-const describeDigits = (digits: string) =>
-  `Pratinjau NIK: ${SEGMENTS.map((segment) => {
-    const part = digits.slice(segment.start, segment.end);
-    if (part.includes("x")) return `${segment.hint} tidak bisa ditebak`;
-    if (part.includes(UNKNOWN)) return `${segment.hint} belum dipilih`;
-    return part;
-  }).join(", ")}.`;
+const describeDigits = (digits: string, t: Messages) =>
+  t.predict.preview(
+    SEGMENTS.map((segment) => {
+      const part = digits.slice(segment.start, segment.end);
+      const { hint } = t.segments[segment.key];
+      if (part.includes("x")) return t.predict.unguessable(hint);
+      if (part.includes(UNKNOWN)) return t.predict.notPicked(hint);
+      return part;
+    }).join(", "),
+  );
 
 const isGender = (value: string | undefined): value is Gender =>
   GENDER.some((g) => g.value === value);
@@ -114,6 +118,7 @@ const randomBirthDate = () => {
 
 export const Predict = () => {
   const router = useRouter();
+  const t = useMessages();
   const queryClient = useQueryClient();
   const [provinsi, setProvinsi] = useState<RegionOption | null>(null);
   const [kabupaten, setKabupaten] = useState<RegionOption | null>(null);
@@ -253,7 +258,7 @@ export const Predict = () => {
             id="preview-heading"
             className="text-sm font-medium text-muted-foreground"
           >
-            Hasil
+            {t.predict.result}
           </h2>
           <div className="flex items-center gap-1">
             {isComplete && <CopyPattern digits={digits} />}
@@ -269,7 +274,7 @@ export const Predict = () => {
               ) : (
                 <ShuffleIcon aria-hidden="true" />
               )}
-              Acak
+              {t.predict.shuffle}
             </Button>
           </div>
         </div>
@@ -288,11 +293,9 @@ export const Predict = () => {
               </span>
             ))}
           </span>
-          <span className="sr-only">{describeDigits(digits)}</span>
+          <span className="sr-only">{describeDigits(digits, t)}</span>
         </p>
-        <p className="text-sm text-muted-foreground">
-          4 digit terakhir tidak bisa ditebak.
-        </p>
+        <p className="text-sm text-muted-foreground">{t.predict.lastDigits}</p>
       </section>
 
       <Separator />
@@ -300,8 +303,7 @@ export const Predict = () => {
       <FieldGroup className="gap-5">
         <RegionCombobox
           id="provinsi"
-          label="Provinsi"
-          noun="provinsi"
+          copy={t.levels.provinsi}
           options={provinsiQuery.data ?? []}
           value={provinsi}
           onChange={chooseProvinsi}
@@ -313,26 +315,24 @@ export const Predict = () => {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 [&>*]:min-w-0">
           <RegionCombobox
             id="kabupaten"
-            label="Kabupaten/Kota"
-            noun="kabupaten/kota"
+            copy={t.levels.kabupaten}
             options={kabupatenQuery.data ?? []}
             value={kabupaten}
             onChange={chooseKabupaten}
             disabled={!provinsi}
-            disabledHint="Pilih provinsi dulu."
+            disabledHint={t.predict.pickProvinsiFirst}
             isLoading={!!provinsi && kabupatenQuery.isLoading}
             isError={kabupatenQuery.isError}
             onRetry={() => kabupatenQuery.refetch()}
           />
           <RegionCombobox
             id="kecamatan"
-            label="Kecamatan"
-            noun="kecamatan"
+            copy={t.levels.kecamatan}
             options={kecamatanQuery.data ?? []}
             value={kecamatan}
             onChange={setKecamatan}
             disabled={!kabupaten}
-            disabledHint="Pilih kabupaten/kota dulu."
+            disabledHint={t.predict.pickKabupatenFirst}
             isLoading={!!kabupaten && kecamatanQuery.isLoading}
             isError={kecamatanQuery.isError}
             onRetry={() => kecamatanQuery.refetch()}
@@ -342,7 +342,7 @@ export const Predict = () => {
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 [&>*]:min-w-0">
           <FieldSet className="gap-0">
             <FieldLegend variant="label" className="mb-2">
-              Jenis kelamin
+              {t.predict.gender}
             </FieldLegend>
             <ToggleGroup
               type="single"
@@ -355,14 +355,14 @@ export const Predict = () => {
               {GENDER.map((g) => (
                 <ToggleGroupItem key={g.value} value={g.value} className="h-11">
                   {gender === g.value && <CheckIcon aria-hidden="true" />}
-                  {g.label}
+                  {t.gender[g.value]}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
           </FieldSet>
 
           <Field className="gap-2">
-            <FieldLabel htmlFor="birth-date">Tanggal lahir</FieldLabel>
+            <FieldLabel htmlFor="birth-date">{t.predict.birthDate}</FieldLabel>
             <Input
               id="birth-date"
               type="date"
@@ -380,6 +380,7 @@ export const Predict = () => {
 
 /** Copies the generated pattern, xxxx included, for pasting into a test form. */
 const CopyPattern = ({ digits }: { digits: string }) => {
+  const t = useMessages();
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -405,17 +406,17 @@ const CopyPattern = ({ digits }: { digits: string }) => {
             <CopyIcon aria-hidden="true" />
           )}
           {state === "copied"
-            ? "Tersalin"
+            ? t.predict.copied
             : state === "failed"
-              ? "Gagal menyalin"
-              : "Salin"}
+              ? t.predict.copyFailed
+              : t.predict.copy}
         </span>
       </Button>
       <span role="status" className="sr-only">
         {state === "copied"
-          ? `${digits} tersalin.`
+          ? t.predict.srCopied(digits)
           : state === "failed"
-            ? "Gagal menyalin."
+            ? t.predict.srCopyFailed
             : ""}
       </span>
     </>

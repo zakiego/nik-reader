@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { BrandMark } from "~/components/site/BrandMark";
 import { Separator } from "~/components/ui/separator";
-import { ALL_ROUTES } from "~/lib/routes";
+import { useLocale, useMessages } from "~/lib/messages";
+import { ROUTES_BY_LOCALE, routeList } from "~/lib/routes";
 import { SITE } from "~/lib/site";
 
 const linkClass =
@@ -9,6 +10,8 @@ const linkClass =
 
 export const Footer = () => {
   const year = new Date().getFullYear();
+  const locale = useLocale();
+  const t = useMessages();
 
   return (
     <footer className="mt-20 pb-10">
@@ -16,19 +19,21 @@ export const Footer = () => {
       <div className="mt-8 flex flex-col gap-6 sm:flex-row sm:justify-between">
         <div className="flex max-w-xs flex-col gap-3">
           <Link
-            href="/"
+            href={ROUTES_BY_LOCALE[locale].home.path}
             className="focus-ring flex w-fit items-center gap-2.5 rounded-lg"
-            aria-label="NIK Reader, beranda"
+            aria-label={t.layout.homeLabel}
           >
             <BrandMark className="size-7" />
             <span className="text-sm font-semibold">NIK Reader</span>
           </Link>
-          <p className="text-sm text-muted-foreground">NIK tidak disimpan.</p>
+          <p className="text-sm text-muted-foreground">
+            {t.layout.privacyNote}
+          </p>
         </div>
 
-        <nav aria-label="Peta situs">
+        <nav aria-label={t.layout.siteMap}>
           <ul className="flex flex-col gap-2.5">
-            {ALL_ROUTES.map((route) => (
+            {routeList(locale).map((route) => (
               <li key={route.path}>
                 <Link href={route.path} className={linkClass}>
                   {route.navLabel}

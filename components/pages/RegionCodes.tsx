@@ -13,11 +13,10 @@ import {
 } from "~/components/ui/breadcrumb";
 import { Item } from "~/components/ui/item";
 import { Skeleton } from "~/components/ui/skeleton";
+import { useMessages } from "~/lib/messages";
 import { PROVINSI } from "~/lib/provinsi";
 import type { RegionLevel } from "~/lib/region";
 import { loadRegionLevel } from "~/lib/region-client";
-
-const LEVEL_NAMES = ["Provinsi", "Kabupaten/kota", "Kecamatan"] as const;
 
 // The province list is tiny, so it ships with the page and lands in the server
 // HTML. Deeper levels come from the lazy region chunk.
@@ -36,6 +35,7 @@ const hrefFor = (pathname: string, code: string) =>
  */
 export const RegionCodes = () => {
   const router = useRouter();
+  const t = useMessages();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const raw = router.query.kode;
   const code = typeof raw === "string" ? raw : "";
@@ -80,7 +80,7 @@ export const RegionCodes = () => {
 
   return (
     <section aria-labelledby="region-heading" className="mt-10">
-      <Breadcrumb aria-label="Wilayah">
+      <Breadcrumb aria-label={t.regionCodes.trailLabel}>
         <BreadcrumbList>
           <BreadcrumbItem>
             {trail.length === 0 && !notFound ? (
@@ -126,7 +126,7 @@ export const RegionCodes = () => {
         tabIndex={-1}
         className="mt-3 scroll-mt-4 text-xl font-semibold tracking-[-0.015em] focus:outline-none sm:text-[1.375rem]"
       >
-        {notFound ? "Kode tidak ditemukan" : LEVEL_NAMES[trail.length]}
+        {notFound ? t.regionCodes.notFound : t.regionCodes.levels[trail.length]}
         {level && (
           <span className="ml-2 font-normal tabular-nums text-muted-foreground">
             {level.children.length}
@@ -136,8 +136,9 @@ export const RegionCodes = () => {
 
       {notFound ? (
         <p className="mt-4 text-muted-foreground">
-          Tidak ada provinsi atau kabupaten/kota dengan kode{" "}
-          <span className="font-mono text-foreground">{code}</span>.
+          {t.regionCodes.notFoundBefore}
+          <span className="font-mono text-foreground">{code}</span>
+          {t.regionCodes.notFoundAfter}
         </p>
       ) : !level ? (
         <ListSkeleton />

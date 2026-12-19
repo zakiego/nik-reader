@@ -1,10 +1,20 @@
-import { Head, Html, Main, NextScript } from "next/document";
+import {
+  type DocumentProps,
+  Head,
+  Html,
+  Main,
+  NextScript,
+} from "next/document";
 import { UMAMI_BEFORE_SEND } from "~/lib/analytics";
+import { LANG_TAG, localeFromPath } from "~/lib/i18n";
 import { THEME_COLOR_SCRIPT } from "~/lib/theme";
 
-export default function Document() {
+export default function Document(props: DocumentProps) {
+  // The page path is known at build time, so each static page gets its own lang.
+  const lang = LANG_TAG[localeFromPath(props.__NEXT_DATA__.page)];
+
   return (
-    <Html lang="id">
+    <Html lang={lang}>
       <Head>
         {/* Keep long numeric strings (like a NIK) from being auto-linked as phone numbers on iOS */}
         <meta name="format-detection" content="telephone=no" />

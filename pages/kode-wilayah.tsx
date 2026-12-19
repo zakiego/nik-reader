@@ -5,7 +5,7 @@ import { Seo } from "~/components/Seo";
 import { Faq } from "~/components/content/Faq";
 import { PageHero } from "~/components/content/PageHero";
 import { RegionCodes } from "~/components/pages/RegionCodes";
-import { ROUTES } from "~/lib/routes";
+import { ROUTES, crumbsFor } from "~/lib/routes";
 import {
   type Crumb,
   type FaqItem,
@@ -16,10 +16,7 @@ import {
 
 const meta = ROUTES.regionCodes;
 
-const CRUMBS: Crumb[] = [
-  { name: "Beranda", path: ROUTES.home.path },
-  { name: meta.navLabel, path: meta.path },
-];
+const CRUMBS: Crumb[] = crumbsFor("id", "regionCodes");
 
 const FAQ: FaqItem[] = [
   {
@@ -39,16 +36,10 @@ const FAQ: FaqItem[] = [
 export default function KodeWilayah() {
   return (
     <>
-      <Seo
-        titleFull={meta.seoTitle}
-        description={meta.description}
-        path={meta.path}
-        ogImage={meta.ogImage}
-        ogHeading={meta.h1}
-      />
+      <Seo page="regionCodes" />
       <JsonLd data={graph(breadcrumbSchema(CRUMBS), faqSchema(FAQ))} />
 
-      <Layout currentPath={meta.path} breadcrumbs={CRUMBS}>
+      <Layout page="regionCodes" breadcrumbs={CRUMBS}>
         <PageHero
           title={meta.h1}
           lead={

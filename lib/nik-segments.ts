@@ -1,49 +1,14 @@
 /**
  * The five parts of a NIK, in order. The explainer, the generator preview and
  * the reader all draw from this list, so a digit range can't drift between
- * them.
+ * them. Their names, per language, live in `~/lib/messages`.
  */
 export const SEGMENTS = [
-  {
-    key: "provinsi",
-    name: "Provinsi",
-    /** Mid-sentence form of `name`. */
-    hint: "provinsi",
-    start: 0,
-    end: 2,
-  },
-  {
-    key: "kabupaten",
-    name: "Kabupaten/kota",
-    /** Mid-sentence form of `name`. */
-    hint: "kabupaten/kota",
-    start: 2,
-    end: 4,
-  },
-  {
-    key: "kecamatan",
-    name: "Kecamatan",
-    /** Mid-sentence form of `name`. */
-    hint: "kecamatan",
-    start: 4,
-    end: 6,
-  },
-  {
-    key: "birthDate",
-    name: "Tanggal lahir",
-    /** Mid-sentence form of `name`. */
-    hint: "tanggal lahir",
-    start: 6,
-    end: 12,
-  },
-  {
-    key: "urut",
-    name: "Nomor urut",
-    /** Mid-sentence form of `name`. */
-    hint: "nomor urut",
-    start: 12,
-    end: 16,
-  },
+  { key: "provinsi", start: 0, end: 2 },
+  { key: "kabupaten", start: 2, end: 4 },
+  { key: "kecamatan", start: 4, end: 6 },
+  { key: "birthDate", start: 6, end: 12 },
+  { key: "urut", start: 12, end: 16 },
 ] as const;
 
 export type Segment = (typeof SEGMENTS)[number];

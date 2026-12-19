@@ -49,23 +49,17 @@ const FAQ: FaqItem[] = [
 export default function Home() {
   return (
     <>
-      <Seo
-        titleFull={meta.seoTitle}
-        description={meta.description}
-        path={meta.path}
-        ogImage={meta.ogImage}
-        ogHeading={meta.h1}
-      />
+      <Seo page="home" />
       <JsonLd
         data={graph(
           websiteSchema(),
           authorSchema(),
-          webApplicationSchema(),
+          webApplicationSchema("id"),
           faqSchema(FAQ),
         )}
       />
 
-      <Layout currentPath={meta.path}>
+      <Layout page="home">
         <PageHero
           size="lg"
           title={meta.h1}
