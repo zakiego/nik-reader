@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { CheckIcon, CopyIcon, RotateCcwIcon, XIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -23,6 +24,7 @@ import { copyText } from "~/lib/clipboard";
 import { NIK_LENGTH } from "~/lib/const";
 import { type NikInput as NikValues, nikSchema } from "~/lib/nik-schema";
 import { splitNik } from "~/lib/nik-segments";
+import { ROUTES } from "~/lib/routes";
 import { getParam, replaceParams } from "~/lib/url-query";
 import { cn } from "~/lib/utils";
 import { getBirthDateDetails } from "~/utils/extract";
@@ -292,7 +294,13 @@ type Row = {
   note?: string;
   /** The digits the value comes from. */
   digits: string;
+  /** Where the value links to, for the region rows. */
+  href?: string;
 };
+
+/** Opens the region code list at `code`, optionally marking one entry. */
+const regionHref = (code: string, mark?: string) =>
+  `${ROUTES.regionCodes.path}?kode=${code}${mark ? `#${mark}` : ""}`;
 
 const buildRows = (nik: string, data: ExtractedNik): Row[] => {
   const birth = getBirthDateDetails({ idBirthDate: nik.substring(6, 12) });
@@ -303,18 +311,21 @@ const buildRows = (nik: string, data: ExtractedNik): Row[] => {
       value: data.provinsi,
       missing: "Tidak dikenal",
       digits: nik.substring(0, 2),
+      href: regionHref(nik.substring(0, 2)),
     },
     {
       label: "Kabupaten/Kota",
       value: data.kabupaten,
       missing: "Tidak dikenal",
       digits: nik.substring(2, 4),
+      href: regionHref(nik.substring(0, 4)),
     },
     {
       label: "Kecamatan",
       value: data.kecamatan,
       missing: "Tidak dikenal",
       digits: nik.substring(4, 6),
+      href: regionHref(nik.substring(0, 4), nik.substring(0, 6)),
     },
     {
       label: "Jenis kelamin",
@@ -373,7 +384,16 @@ const Result = ({ nik, data }: { nik: string; data: ExtractedNik }) => {
                   row.value === null && "font-normal text-muted-foreground",
                 )}
               >
-                {row.value ?? row.missing}
+                {row.value !== null && row.href ? (
+                  <Link
+                    href={row.href}
+                    className="underline decoration-muted-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground"
+                  >
+                    {row.value}
+                  </Link>
+                ) : (
+                  row.value ?? row.missing
+                )}
               </span>
               {row.note && row.value !== null && (
                 <span className="block text-sm text-muted-foreground">

@@ -21,7 +21,7 @@ export const Navbar = ({ currentPath }: { currentPath: string }) => (
       aria-label="NIK Reader, beranda"
     >
       <BrandMark />
-      <span className="text-[0.9375rem] font-semibold tracking-tight">
+      <span className="whitespace-nowrap text-[0.9375rem] font-semibold tracking-tight">
         NIK Reader
       </span>
     </Link>

@@ -3,6 +3,7 @@ import {
   CalendarDaysIcon,
   IdCardIcon,
   type LucideIcon,
+  MapPinIcon,
   SearchIcon,
 } from "lucide-react";
 import type { IconKey } from "~/lib/routes";
@@ -12,6 +13,7 @@ const MAP: Record<IconKey, LucideIcon> = {
   calendar: CalendarDaysIcon,
   generate: IdCardIcon,
   book: BookOpenIcon,
+  map: MapPinIcon,
 };
 
 /** Resolves a route's iconKey to an icon. Keeps icon choice out of lib/. */

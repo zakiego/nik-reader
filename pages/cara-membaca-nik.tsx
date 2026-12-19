@@ -105,6 +105,10 @@ export default function CaraMembacaNik() {
             dengan domisili waktu itu. Jadi kode wilayah bukan alamat rumah,
             melainkan daerah pendaftaran.
           </p>
+          <p>
+            Lihat semua kodenya di{" "}
+            <Link href={ROUTES.regionCodes.path}>daftar kode wilayah</Link>.
+          </p>
         </ContentSection>
 
         <ContentSection title="2. Tanggal lahir & jenis kelamin (digit 7-12)">

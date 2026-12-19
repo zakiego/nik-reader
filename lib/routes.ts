@@ -3,7 +3,7 @@
  * internal "related pages" links, breadcrumbs, and per-page SEO metadata so
  * every surface stays in sync from a single source of truth.
  */
-export type IconKey = "search" | "calendar" | "generate" | "book";
+export type IconKey = "search" | "calendar" | "generate" | "book" | "map";
 
 export interface RouteMeta {
   /** Path portion of the URL, e.g. "/" or "/nik-generator". */
@@ -83,6 +83,20 @@ export const ROUTES = {
     navBlurb: "Arti tiap bagian dari 16 digit NIK.",
     iconKey: "book",
     ogImage: "/og/panduan.png",
+    priority: 0.7,
+    changefreq: "monthly",
+  },
+  regionCodes: {
+    path: "/kode-wilayah",
+    seoTitle: "Daftar Kode Wilayah: Provinsi, Kabupaten/Kota & Kecamatan",
+    h1: "Daftar Kode Wilayah",
+    description:
+      "Daftar kode wilayah Indonesia yang dipakai di NIK: kode provinsi, kabupaten/kota, dan kecamatan. Pilih provinsi untuk melihat kode di bawahnya.",
+    navLabel: "Daftar Kode Wilayah",
+    navShort: "Wilayah",
+    navBlurb: "Kode provinsi, kabupaten/kota, dan kecamatan.",
+    iconKey: "map",
+    ogImage: "/og/kode-wilayah.png",
     priority: 0.7,
     changefreq: "monthly",
   },
