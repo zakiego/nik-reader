@@ -56,7 +56,7 @@ API routes use `export const config = { runtime: "edge" }` because next-on-pages
 ## UI rules
 
 - KISS. One plain input, one button, the shortest copy that works. No helper paragraphs, instruction lists, sample/demo buttons or clever widgets unless asked.
-- Mono palette: warm white, near-black, warm grays, no accent color; red only for errors. Light and dark follow the system. Tokens are OKLCH channels in `styles/globals.css`, mapped in `tailwind.config.js`. Use semantic classes (`bg-background`, `text-muted-foreground`), never raw colors.
+- Mono palette: warm white, near-black, warm grays, no accent color; red only for errors. Light by default; the header menu (`ThemeToggle`, next-themes) picks light, dark or system, so dark styles key off the `.dark` class, never `prefers-color-scheme`. Tokens are OKLCH channels in `styles/globals.css`, mapped in `tailwind.config.js`. Use semantic classes (`bg-background`, `text-muted-foreground`), never raw colors.
 - Build from shadcn components (`pnpm dlx shadcn@latest add <name>`), and restyle by editing the component's variants in `components/ui`, not with one-off class overrides.
 - Radius scale: 6px chips, 12px controls, 16px panels (`rounded-md`, `rounded-lg`/`rounded-xl`, `rounded-2xl`). Panels use a 1px border, no shadow.
 - Fonts: Public Sans and JetBrains Mono via `next/font` in `pages/_app.tsx`, set on `:root` so portalled popovers get them.
