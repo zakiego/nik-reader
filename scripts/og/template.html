@@ -2,6 +2,7 @@
 <!--
   Open Graph card template, 1200x630. Not deployed: scripts/og/generate.sh
   opens it once per page with ?page=<key> and saves public/og/<key>.png.
+  English cards use keys starting with "en/" and land in public/og/en/.
   Colors and fonts mirror styles/globals.css (light theme, mono). Each title is the
   page's h1 (lib/routes.ts), which components/Seo.tsx reuses as the alt text.
 -->
@@ -140,9 +141,40 @@
           lead: "Kode provinsi, kabupaten/kota, dan kecamatan di 6 digit pertama NIK.",
           digits: "320405xxxxxxxxxx",
         },
+        "en/home": {
+          lang: "en",
+          title: "Read a NIK",
+          lead: "Province, regency or city, district, gender and birth date from a 16-digit Indonesian NIK",
+          digits: "3204054501900001",
+        },
+        "en/birth-date": {
+          lang: "en",
+          title: "Reading the birth date in a NIK",
+          lead: "Digits 7 to 12 and the +40 rule for women",
+          digits: "3204054501900001",
+        },
+        "en/generator": {
+          lang: "en",
+          title: "NIK generator",
+          lead: "A sample NIK from a region, gender and birth date for testing",
+          digits: "320405450190xxxx",
+        },
+        "en/guide": {
+          lang: "en",
+          title: "How to read a NIK",
+          lead: "What each part of Indonesia's 16-digit Nomor Induk Kependudukan means",
+          digits: "3204054501900001",
+        },
+        "en/region-codes": {
+          lang: "en",
+          title: "Region codes",
+          lead: "Province, regency or city, and district codes in the first 6 digits of a NIK",
+          digits: "320405xxxxxxxxxx",
+        },
       };
       const page =
         PAGES[new URLSearchParams(location.search).get("page")] ?? PAGES.home;
+      document.documentElement.lang = page.lang ?? "id";
       document.getElementById("title").textContent = page.title;
       document.getElementById("lead").textContent = page.lead;
       const nik = document.getElementById("nik");
