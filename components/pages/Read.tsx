@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { id as idLocale } from "date-fns/locale";
+import { enUS, id as idDateLocale } from "date-fns/locale";
 import { CheckIcon, CopyIcon, RotateCcwIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -22,13 +22,26 @@ import { Spinner } from "~/components/ui/spinner";
 import { track } from "~/lib/analytics";
 import { copyText } from "~/lib/clipboard";
 import { NIK_LENGTH } from "~/lib/const";
+import type { Locale } from "~/lib/i18n";
+import {
+  type Messages,
+  useLocale,
+  useMessages,
+  useRoutes,
+} from "~/lib/messages";
 import { type NikInput as NikValues, nikSchema } from "~/lib/nik-schema";
 import { splitNik } from "~/lib/nik-segments";
-import { ROUTES } from "~/lib/routes";
+import type { RouteMeta } from "~/lib/routes";
 import { getParam, replaceParams } from "~/lib/url-query";
 import { cn } from "~/lib/utils";
 import { getBirthDateDetails } from "~/utils/extract";
 import { type ExtractedNik, extractDataFromNIK } from "~/utils/read";
+
+/** Month names for the birth date, kept here so only the reader loads them. */
+const DATE_LOCALE = { id: idDateLocale, en: enUS } satisfies Record<
+  Locale,
+  unknown
+>;
 
 /** KTP is issued at 17, so a younger 2000s reading is worth a second look. */
 const KTP_AGE = 17;
@@ -44,6 +57,7 @@ const onlyDigits = (text: string) =>
 
 export const Read = () => {
   const router = useRouter();
+  const t = useMessages();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const form = useForm<NikValues>({
@@ -93,7 +107,7 @@ export const Read = () => {
   const value = useWatch({ control: form.control, name: "nik" });
 
   // The 16th digit reads the NIK, typed or pasted. A failed read waits for
-  // "Coba lagi" instead of looping.
+  // "Try again" instead of looping.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new complete value should trigger a read
   useEffect(() => {
     if (
@@ -185,7 +199,7 @@ export const Read = () => {
                   autoComplete="off"
                   autoCorrect="off"
                   spellCheck={false}
-                  placeholder="16 digit NIK"
+                  placeholder={t.read.placeholder}
                   aria-invalid={fieldState.invalid}
                   aria-describedby={
                     fieldState.invalid ? "nik-error" : undefined
@@ -203,7 +217,7 @@ export const Read = () => {
                   {field.value.length > 0 && (
                     <InputGroupButton
                       size="icon-sm"
-                      aria-label="Hapus NIK"
+                      aria-label={t.read.clear}
                       onClick={clearAll}
                     >
                       <XIcon />
@@ -213,7 +227,7 @@ export const Read = () => {
               </InputGroup>
               {fieldState.invalid && (
                 <FieldError id="nik-error" role={undefined}>
-                  NIK harus 16 digit.
+                  {t.read.invalid}
                 </FieldError>
               )}
             </Field>
@@ -229,10 +243,10 @@ export const Read = () => {
           {isLoading ? (
             <>
               <Spinner aria-hidden="true" />
-              Membaca…
+              {t.read.reading}
             </>
           ) : (
-            "Baca NIK"
+            t.read.submit
           )}
         </Button>
       </form>
@@ -240,11 +254,11 @@ export const Read = () => {
       {/* Always rendered, so screen readers hear one short line per read. */}
       <p role="status" className="sr-only">
         {isLoading
-          ? "Membaca NIK…"
+          ? t.read.srReading
           : hasResult && readNik
-            ? `Hasil untuk NIK ${splitNik(readNik)} sudah tampil.`
+            ? t.read.srDone(splitNik(readNik))
             : readNIK.isError
-              ? "Gagal membaca NIK."
+              ? t.read.srFailed
               : ""}
       </p>
 
@@ -256,23 +270,23 @@ export const Read = () => {
             tabIndex={-1}
             className="scroll-mt-4 text-sm font-medium text-muted-foreground focus:outline-none"
           >
-            Hasil
+            {t.read.result}
           </h2>
           <div className="mt-2">
             {isLoading ? (
               <ResultSkeleton />
             ) : readNIK.isError ? (
               <Alert variant="destructive">
-                <AlertTitle>Gagal memuat data wilayah</AlertTitle>
+                <AlertTitle>{t.read.loadFailed}</AlertTitle>
                 <AlertDescription className="flex flex-col items-start gap-3">
-                  Cek koneksi, lalu coba lagi.
+                  {t.read.loadFailedHint}
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={() => readNik && readNIK.mutate({ nik: readNik })}
                   >
                     <RotateCcwIcon aria-hidden="true" />
-                    Coba lagi
+                    {t.read.retry}
                   </Button>
                 </AlertDescription>
               </Alert>
@@ -298,61 +312,68 @@ type Row = {
   href?: string;
 };
 
-/** Opens the region code list at `code`, optionally marking one entry. */
-const regionHref = (code: string, mark?: string) =>
-  `${ROUTES.regionCodes.path}?kode=${code}${mark ? `#${mark}` : ""}`;
-
-const buildRows = (nik: string, data: ExtractedNik): Row[] => {
+const buildRows = (
+  nik: string,
+  data: ExtractedNik,
+  t: Messages,
+  locale: Locale,
+  regionCodes: RouteMeta,
+): Row[] => {
   const birth = getBirthDateDetails({ idBirthDate: nik.substring(6, 12) });
+  // Opens the region code list at `code`, optionally marking one entry.
+  const regionHref = (code: string, mark?: string) =>
+    `${regionCodes.path}?kode=${code}${mark ? `#${mark}` : ""}`;
 
   return [
     {
-      label: "Provinsi",
+      label: t.read.rows.provinsi,
       value: data.provinsi,
-      missing: "Tidak dikenal",
+      missing: t.read.unknown,
       digits: nik.substring(0, 2),
       href: regionHref(nik.substring(0, 2)),
     },
     {
-      label: "Kabupaten/Kota",
+      label: t.read.rows.kabupaten,
       value: data.kabupaten,
-      missing: "Tidak dikenal",
+      missing: t.read.unknown,
       digits: nik.substring(2, 4),
       href: regionHref(nik.substring(0, 4)),
     },
     {
-      label: "Kecamatan",
+      label: t.read.rows.kecamatan,
       value: data.kecamatan,
-      missing: "Tidak dikenal",
+      missing: t.read.unknown,
       digits: nik.substring(4, 6),
       href: regionHref(nik.substring(0, 4), nik.substring(0, 6)),
     },
     {
-      label: "Jenis kelamin",
-      // Gender lives in the birth day, so a day that isn't a date says nothing.
-      // getGender prefixes ♂/♀ for the API; the row shows the word only.
-      value: birth ? data.gender?.replace(/^[♂♀]\s*/, "") ?? null : null,
-      missing: "Tidak valid",
+      label: t.read.rows.gender,
+      // Gender lives in the birth day (plus 40 for women), so a day that isn't
+      // a date says nothing.
+      value: birth
+        ? t.gender[Number(nik.substring(6, 8)) > 40 ? "P" : "L"]
+        : null,
+      missing: t.read.invalidValue,
       digits: nik.substring(6, 8),
     },
     {
-      label: "Tanggal lahir",
+      label: t.read.rows.birthDate,
       value: birth
-        ? `${format(birth.date, "d MMMM yyyy", { locale: idLocale })} (${
-            birth.age
-          } tahun)`
+        ? `${format(birth.date, t.read.dateFormat, {
+            locale: DATE_LOCALE[locale],
+          })} (${t.read.age(birth.age)})`
         : null,
-      missing: "Tidak valid",
+      missing: t.read.invalidValue,
       note:
         birth?.otherCenturyYear && birth.age < KTP_AGE
-          ? `Bisa juga ${birth.otherCenturyYear}.`
+          ? t.read.otherCentury(birth.otherCenturyYear)
           : undefined,
       digits: nik.substring(6, 12),
     },
     {
-      label: "Nomor urut",
+      label: t.read.rows.urut,
       value: data.uniqueId,
-      missing: "Tidak valid",
+      missing: t.read.invalidValue,
       digits: nik.substring(12),
     },
   ];
@@ -363,7 +384,8 @@ const ROW_DELAYS_MS = [0, 20, 35, 48, 58, 66];
 
 const Result = ({ nik, data }: { nik: string; data: ExtractedNik }) => {
   const listRef = useRef<HTMLDListElement>(null);
-  const rows = buildRows(nik, data);
+  const t = useMessages();
+  const rows = buildRows(nik, data, t, useLocale(), useRoutes().regionCodes);
 
   return (
     <div className="flex flex-col gap-4">
@@ -402,7 +424,7 @@ const Result = ({ nik, data }: { nik: string; data: ExtractedNik }) => {
               )}
             </dd>
             <dd className="shrink-0 font-mono text-sm text-muted-foreground">
-              <span className="sr-only">Digit </span>
+              <span className="sr-only">{t.read.digits}</span>
               {row.digits}
             </dd>
           </div>
@@ -438,6 +460,7 @@ const CopyButton = ({
   /** Selected when copying fails, so the text can be copied by hand. */
   selectOnFail: RefObject<HTMLElement>;
 }) => {
+  const t = useMessages();
   const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
 
   useEffect(() => {
@@ -468,7 +491,7 @@ const CopyButton = ({
           ) : (
             <CopyIcon aria-hidden="true" />
           )}
-          {state === "copied" ? "Tersalin" : "Salin hasil"}
+          {state === "copied" ? t.read.copied : t.read.copy}
         </span>
       </Button>
       {/* Always rendered so screen readers pick up changes. */}
@@ -479,9 +502,9 @@ const CopyButton = ({
         )}
       >
         {state === "failed"
-          ? "Gagal menyalin. Teks sudah dipilih, salin manual."
+          ? t.read.copyFailed
           : state === "copied"
-            ? "Hasil tersalin."
+            ? t.read.srCopied
             : ""}
       </p>
     </div>

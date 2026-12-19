@@ -3,7 +3,28 @@
  * means every page emits consistent entity references (WebSite, author,
  * WebApplication) and the search-facing schema stays close to the SEO copy.
  */
-import { SITE } from "~/lib/site";
+import type { Locale } from "~/lib/i18n";
+import { SITE, SITE_COPY } from "~/lib/site";
+
+/** JSON-LD `inLanguage` per locale. */
+const IN_LANGUAGE: Record<Locale, string> = { id: "id-ID", en: "en" };
+
+const FEATURES: Record<Locale, string[]> = {
+  id: [
+    "Baca dan cek detail NIK",
+    "Cek tanggal lahir dari NIK",
+    "Cek jenis kelamin dari NIK",
+    "Cek provinsi, kabupaten, dan kecamatan dari NIK",
+    "Generate contoh NIK",
+  ],
+  en: [
+    "Read the details in a NIK",
+    "Find the birth date in a NIK",
+    "Find the gender in a NIK",
+    "Find the province, regency and district in a NIK",
+    "Generate a sample NIK",
+  ],
+};
 
 /**
  * Absolute URL for a given path, matching the canonical form the Seo component
@@ -42,28 +63,22 @@ export const websiteSchema = () => ({
   "@id": ORG_ID,
   name: SITE.name,
   url: `${SITE.url}/`,
-  inLanguage: "id-ID",
+  inLanguage: Object.values(IN_LANGUAGE),
   publisher: { "@id": AUTHOR_ID },
 });
 
-export const webApplicationSchema = () => ({
+export const webApplicationSchema = (locale: Locale) => ({
   "@type": "WebApplication",
   name: SITE.name,
-  url: `${SITE.url}/`,
+  url: abs(locale === "en" ? "/en" : "/"),
   applicationCategory: "UtilityApplication",
   operatingSystem: "Any",
   browserRequirements: "Requires JavaScript.",
-  inLanguage: "id-ID",
-  description: SITE.description,
+  inLanguage: IN_LANGUAGE[locale],
+  description: SITE_COPY[locale].description,
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
-  featureList: [
-    "Baca dan cek detail NIK",
-    "Cek tanggal lahir dari NIK",
-    "Cek jenis kelamin dari NIK",
-    "Cek provinsi, kabupaten, dan kecamatan dari NIK",
-    "Generate contoh NIK",
-  ],
+  featureList: FEATURES[locale],
   author: { "@id": AUTHOR_ID },
 });
 
@@ -87,6 +102,7 @@ export const faqSchema = (items: FaqItem[]) => ({
 });
 
 export const howToSchema = (input: {
+  locale: Locale;
   name: string;
   description: string;
   steps: HowToStep[];
@@ -94,7 +110,7 @@ export const howToSchema = (input: {
   "@type": "HowTo",
   name: input.name,
   description: input.description,
-  inLanguage: "id-ID",
+  inLanguage: IN_LANGUAGE[input.locale],
   step: input.steps.map((s, i) => ({
     "@type": "HowToStep",
     position: i + 1,
@@ -104,16 +120,19 @@ export const howToSchema = (input: {
 });
 
 export const articleSchema = (input: {
+  locale: Locale;
   title: string;
   description: string;
   path: string;
+  /** The page's Open Graph card. */
+  image: string;
 }) => ({
   "@type": "Article",
   headline: input.title,
   description: input.description,
-  inLanguage: "id-ID",
+  inLanguage: IN_LANGUAGE[input.locale],
   mainEntityOfPage: abs(input.path),
-  image: `${SITE.url}/og.png`,
+  image: `${SITE.url}${input.image}`,
   datePublished: SITE.datePublished,
   dateModified: SITE.dateModified,
   author: { "@id": AUTHOR_ID },

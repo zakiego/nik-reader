@@ -12,14 +12,16 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "~/components/ui/item";
-import { ALL_ROUTES } from "~/lib/routes";
+import { useLocale, useMessages } from "~/lib/messages";
+import { type RouteKey, routeList } from "~/lib/routes";
 
 /**
  * Links to the other pages. On the home page it reads as "other tools";
  * elsewhere as "related pages". Either way every page links to the rest.
  */
-export const RelatedLinks = ({ currentPath }: { currentPath: string }) => {
-  const others = ALL_ROUTES.filter((r) => r.path !== currentPath);
+export const RelatedLinks = ({ page }: { page: RouteKey }) => {
+  const t = useMessages();
+  const others = routeList(useLocale()).filter((r) => r.key !== page);
 
   if (others.length === 0) return null;
 
@@ -29,7 +31,7 @@ export const RelatedLinks = ({ currentPath }: { currentPath: string }) => {
         id="related-heading"
         className="text-xl font-semibold tracking-[-0.015em] sm:text-[1.375rem]"
       >
-        {currentPath === "/" ? "Alat lainnya" : "Halaman terkait"}
+        {page === "home" ? t.layout.moreTools : t.layout.relatedPages}
       </h2>
       <ItemGroup className="mt-4 rounded-2xl border bg-card">
         {others.map((route, index) => (

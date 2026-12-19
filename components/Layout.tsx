@@ -4,6 +4,8 @@ import { Footer } from "~/components/Footer";
 import { Navbar } from "~/components/Navbar";
 import { RelatedLinks } from "~/components/content/RelatedLinks";
 import { OpenToWork } from "~/components/site/OpenToWork";
+import { useMessages } from "~/lib/messages";
+import type { RouteKey } from "~/lib/routes";
 import type { Crumb } from "~/lib/structured-data";
 
 /**
@@ -12,30 +14,34 @@ import type { Crumb } from "~/lib/structured-data";
  */
 export const Layout = ({
   children,
-  currentPath,
+  page,
   breadcrumbs,
 }: {
   children: ReactNode;
-  /** Path of the current page (marked in the nav, left out of related links). */
-  currentPath: string;
+  /** The current page (marked in the nav, left out of related links). */
+  page: RouteKey;
   breadcrumbs?: Crumb[];
-}) => (
-  <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
-    <a
-      href="#isi"
-      className="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50"
-    >
-      Langsung ke isi
-    </a>
-    <Navbar currentPath={currentPath} />
-    <main id="isi" className="scroll-mt-4">
-      {breadcrumbs && breadcrumbs.length > 0 && (
-        <Breadcrumbs items={breadcrumbs} />
-      )}
-      {children}
-      <RelatedLinks currentPath={currentPath} />
-    </main>
-    <Footer />
-    <OpenToWork />
-  </div>
-);
+}) => {
+  const t = useMessages();
+
+  return (
+    <div className="mx-auto w-full max-w-3xl px-4 sm:px-6">
+      <a
+        href="#isi"
+        className="sr-only rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50"
+      >
+        {t.layout.skipToContent}
+      </a>
+      <Navbar page={page} />
+      <main id="isi" className="scroll-mt-4">
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <Breadcrumbs items={breadcrumbs} />
+        )}
+        {children}
+        <RelatedLinks page={page} />
+      </main>
+      <Footer />
+      <OpenToWork />
+    </div>
+  );
+};
