@@ -6,7 +6,8 @@
  * Mono. Warm white, near-black and warm grays, with no accent color: the
  * primary action is black, and color is kept for errors. Colors are OKLCH
  * channels stored as "L C H" so Tailwind's /opacity modifiers keep working
- * (see tailwind.config.js). Dark follows the system setting.
+ * (see tailwind.config.js). Light by default; next-themes sets .light or
+ * .dark on <html> before paint from the visitor's pick (light, dark, system).
  */
 :root {
   --background: 0.985 0.001 106; /* #fafaf9 */
@@ -40,24 +41,22 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: 0.147 0.004 49; /* #0c0a09 */
-    --foreground: 0.985 0.001 106;
-    --card: 0.216 0.006 56; /* #1c1917 */
-    --popover: 0.216 0.006 56;
-    --primary-foreground: 0.216 0.006 56;
-    --secondary: 0.268 0.007 34; /* #292524 */
-    --muted: 0.268 0.007 34;
-    --muted-foreground: 0.709 0.01 56; /* #a8a29e */
-    --accent: 0.29 0.007 34;
-    --destructive: 0.704 0.191 22;
-    --destructive-foreground: 0.216 0.006 56;
-    --border: 0.268 0.007 34;
-    --input: 0.5 0.01 56;
+.dark {
+  --background: 0.147 0.004 49; /* #0c0a09 */
+  --foreground: 0.985 0.001 106;
+  --card: 0.216 0.006 56; /* #1c1917 */
+  --popover: 0.216 0.006 56;
+  --primary-foreground: 0.216 0.006 56;
+  --secondary: 0.268 0.007 34; /* #292524 */
+  --muted: 0.268 0.007 34;
+  --muted-foreground: 0.709 0.01 56; /* #a8a29e */
+  --accent: 0.29 0.007 34;
+  --destructive: 0.704 0.191 22;
+  --destructive-foreground: 0.216 0.006 56;
+  --border: 0.268 0.007 34;
+  --input: 0.5 0.01 56;
 
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 
 @layer base {

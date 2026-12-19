@@ -4,8 +4,9 @@
 const role = (name) => `oklch(var(--${name}) / <alpha-value>)`;
 
 module.exports = {
-  // Dark follows the system setting; the tokens swap in styles/globals.css.
-  darkMode: "media",
+  // next-themes puts .dark on <html> from the visitor's pick (light default);
+  // the tokens swap in styles/globals.css.
+  darkMode: "class",
   // `hover:` only applies where the pointer can hover, so a tap on a phone
   // doesn't leave a button stuck in its hover state.
   future: { hoverOnlyWhenSupported: true },

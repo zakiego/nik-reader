@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "next-themes";
 import type { AppProps } from "next/app";
 import { JetBrains_Mono, Public_Sans } from "next/font/google";
 import { useState } from "react";
@@ -26,16 +27,26 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <QueryClientProvider client={queryClient}>
-      {/* On :root, not a wrapper div: popovers and menus portal to <body>
+    // Light until the visitor picks dark or system. The no-flash script
+    // needs data-cfasync="false": Cloudflare Rocket Loader is on for the
+    // zakiego.com zone and would otherwise defer it past first paint.
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      disableTransitionOnChange
+      scriptProps={{ "data-cfasync": "false" }}
+    >
+      <QueryClientProvider client={queryClient}>
+        {/* On :root, not a wrapper div: popovers and menus portal to <body>
           and would otherwise fall back to the browser's serif. */}
-      <style jsx global>{`
+        <style jsx global>{`
         :root {
           --font-sans: ${sans.style.fontFamily};
           --font-mono: ${mono.style.fontFamily};
         }
       `}</style>
-      <Component {...pageProps} />
-    </QueryClientProvider>
+        <Component {...pageProps} />
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
