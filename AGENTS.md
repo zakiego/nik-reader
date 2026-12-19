@@ -2,7 +2,7 @@
 
 ## Project overview
 
-NIK Reader (nik.zakiego.com) decodes an Indonesian NIK (16-digit Nomor Induk Kependudukan) into province, regency/city, district, gender and birth date, and generates sample NIKs. Copy is Bahasa Indonesia; code, comments and commits are English.
+NIK Reader (nik.zakiego.com) decodes an Indonesian NIK (16-digit Nomor Induk Kependudukan) into province, regency/city, district, gender and birth date, and generates sample NIKs. Copy ships in Bahasa Indonesia (at the root) and English (under `/en`); code, comments and commits are English.
 
 - Next.js 15.5, **Pages Router** (`pages/`), React 18, TypeScript.
 - Tailwind CSS **v3** with shadcn/ui (new-york, Radix base) in `components/ui`.
@@ -32,10 +32,17 @@ No env file is needed. `NEXT_PUBLIC_SITE_URL` is optional and defaults to `https
 
 ## Architecture
 
-- `pages/`: four indexable pages (`index`, `cek-tanggal-lahir-dari-nik`, `nik-generator`, `cara-membaca-nik`) plus `api/v0/nik.ts` (JSON API) and `api/sitemap.xml.ts`.
+- `pages/`: five indexable pages (`index`, `cek-tanggal-lahir-dari-nik`, `nik-generator`, `cara-membaca-nik`, `kode-wilayah`), their English twins in `pages/en/` (`index`, `birth-date-from-nik`, `nik-generator`, `how-to-read-nik`, `region-codes`), plus `api/v0/nik.ts` (JSON API) and `api/sitemap.xml.ts`.
 - `components/pages/Read.tsx` is the reader, `components/pages/Predict.tsx` the generator, `components/NikTool.tsx` the home tabs that hold both.
 - `components/Layout.tsx` wraps every page: `Navbar`, breadcrumbs, content, `RelatedLinks`, `Footer`.
-- `lib/routes.ts` is the single source for each page's path, titles, description, nav labels and OG image. The sitemap, nav, footer, related links and `components/Seo.tsx` all read it.
+- `lib/routes.ts` is the single source for each page's path, titles, description, nav labels and OG image, per language and keyed by `RouteKey`. The sitemap, nav, footer, related links, the language switch and `components/Seo.tsx` all read it.
+
+### Languages
+
+- No Next `i18n` config: next-on-pages doesn't support it, and each language is its own static page. The locale comes from the path (`/en` or `/en/...` is English), via `useLocale()` in `lib/messages.ts`.
+- Shared interface copy (labels, errors, aria-labels, toasts) lives in `lib/messages.ts`, one object per language; `Messages` is typed from the Indonesian one, so a missing English key fails the typecheck. Page prose and FAQs live in the page files, since they read differently in each language.
+- A new page needs a `RouteKey` in `lib/routes.ts` with both languages, a file in `pages/` and in `pages/en/`, and OG cards for both. `Seo` emits hreflang for every language plus `x-default` (Indonesian); the sitemap lists the same alternates.
+- Region names stay as they are in the data (Indonesian proper nouns). The JSON API keeps its Indonesian gender labels.
 - `lib/nik-segments.ts` holds the five NIK parts (digit ranges) and the fictional `SAMPLE_NIK`.
 - `utils/extract.ts` decodes gender and birth date; `utils/read.ts` turns a NIK into region names.
 
@@ -67,7 +74,7 @@ API routes use `export const config = { runtime: "edge" }` because next-on-pages
 ## SEO assets
 
 - Every page renders `<Seo>` with its `ROUTES` entry and `<JsonLd>` built from `lib/structured-data.ts`. Keep one h1 per page. FAQ items feed both the visible accordion and the FAQPage JSON-LD.
-- OG cards: edit `scripts/og/template.html`, then run `bash scripts/og/generate.sh` (needs `agent-browser`) to rebuild `public/og/*.png`. Copy `public/og/home.png` to `public/og.png`.
+- OG cards: edit `scripts/og/template.html`, then run `bash scripts/og/generate.sh` (needs `agent-browser`) to rebuild `public/og/*.png` and the English cards in `public/og/en/`. Copy `public/og/home.png` to `public/og.png`.
 - Icons: `uv run scripts/generate-icons.py` (needs Google Chrome) rebuilds the favicon set and manifest icons.
 
 ## Tests

@@ -47,7 +47,9 @@ The visual system for NIK Reader. Tokens live in `styles/globals.css`; Tailwind 
 
 ## Copy
 
-Bahasa Indonesia, sentence case, as short as possible. Controls name their action ("Baca NIK", "Acak", "Salin").
+Bahasa Indonesia at the root, English under `/en`. Sentence case, as short as possible. Controls name their action ("Baca NIK", "Acak", "Salin"; "Read NIK", "Shuffle", "Copy"). In English the tool reads and decodes, it never "checks" or "validates", since it doesn't verify a NIK.
+
+The header carries a language switch: the Languages icon with the other language's code (EN or ID) on desktop, the language's own name in the phone menu. It keeps the current page and its query.
 
 ## Assets
 
