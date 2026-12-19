@@ -6,7 +6,7 @@ The visual system for NIK Reader. Tokens live in `styles/globals.css`; Tailwind 
 
 - KISS. One plain input, one button, the shortest labels that work. No helper paragraphs, instruction lists or demo buttons in the tools.
 - Mono: warm white, near-black and warm grays. No accent color. The primary action is black (white in dark mode); color is only for errors.
-- Light and dark follow the system.
+- Light by default. The theme menu in the header picks Terang, Gelap or Sistem (next-themes, `.dark` class on `<html>`).
 
 ## Color
 
