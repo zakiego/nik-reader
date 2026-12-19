@@ -1,5 +1,6 @@
 import { Head, Html, Main, NextScript } from "next/document";
 import { UMAMI_BEFORE_SEND } from "~/lib/analytics";
+import { THEME_COLOR_SCRIPT } from "~/lib/theme";
 
 export default function Document() {
   return (
@@ -7,17 +8,15 @@ export default function Document() {
       <Head>
         {/* Keep long numeric strings (like a NIK) from being auto-linked as phone numbers on iOS */}
         <meta name="format-detection" content="telephone=no" />
-        {/* Light and dark follow the system; the bar color matches --background */}
         <meta name="color-scheme" content="light dark" />
-        <meta
-          name="theme-color"
-          media="(prefers-color-scheme: light)"
-          content="#fafaf9"
-        />
-        <meta
-          name="theme-color"
-          media="(prefers-color-scheme: dark)"
-          content="#0c0a09"
+        {/* The browser bar matches --background. Light by default; this runs
+            before paint so a stored dark (or system-dark) pick is right from
+            the first frame. ThemeToggle keeps it in sync after that. */}
+        <meta name="theme-color" content="#fafaf9" />
+        <script
+          data-cfasync="false"
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: a static string, no user input
+          dangerouslySetInnerHTML={{ __html: THEME_COLOR_SCRIPT }}
         />
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
