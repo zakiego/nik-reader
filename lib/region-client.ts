@@ -39,3 +39,9 @@ export const loadKecamatanOptions = async (
     label: k.name.toUpperCase(),
   }));
 };
+
+export const loadRegionLevel = async (code: string) => {
+  const { getRegionLevel } = await loadRegion();
+
+  return getRegionLevel(code);
+};
