@@ -29,6 +29,8 @@ type Events = {
   "zakiego-click": { location: "navbar" | "footer" };
   /** The open-to-work dialog was shown. It shows once per visitor. */
   "open-to-work-view": undefined;
+  /** The corner bubble was tapped to open the dialog again. */
+  "open-to-work-reopen": undefined;
   /**
    * The resume link in the open-to-work dialog was clicked. Sent by the
    * tracker from the link's `data-umami-event` attributes.

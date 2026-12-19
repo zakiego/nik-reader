@@ -20,6 +20,16 @@ export const shouldShowOpenToWork = (store: Store | undefined): boolean => {
   }
 };
 
+/** Whether the dialog was already shown, so the corner bubble takes over. */
+export const hasSeenOpenToWork = (store: Store | undefined): boolean => {
+  if (!store) return false;
+  try {
+    return store.getItem(SEEN_KEY) !== null;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Remembers that the dialog was shown. Returns false when the flag couldn't be
  * saved (storage full, some in-app browsers): the dialog then stays hidden,

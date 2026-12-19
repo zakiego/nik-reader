@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { markOpenToWorkSeen, shouldShowOpenToWork } from "./open-to-work";
+import {
+  hasSeenOpenToWork,
+  markOpenToWorkSeen,
+  shouldShowOpenToWork,
+} from "./open-to-work";
 
 const memoryStore = () => {
   const data = new Map<string, string>();
@@ -27,12 +31,15 @@ describe("open-to-work dialog", () => {
 
   it("shows only once", () => {
     const store = memoryStore();
+    expect(hasSeenOpenToWork(store)).toBe(false);
     expect(markOpenToWorkSeen(store)).toBe(true);
     expect(shouldShowOpenToWork(store)).toBe(false);
+    expect(hasSeenOpenToWork(store)).toBe(true);
   });
 
   it("stays hidden when storage is blocked", () => {
     expect(shouldShowOpenToWork(brokenStore)).toBe(false);
+    expect(hasSeenOpenToWork(brokenStore)).toBe(false);
     expect(markOpenToWorkSeen(brokenStore)).toBe(false);
   });
 
