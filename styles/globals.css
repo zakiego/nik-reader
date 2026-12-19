@@ -144,6 +144,16 @@
     --tw-exit-translate-y: 0 !important;
   }
 
+  /* A dialog is centered with translate(-50%, -50%), which the animation
+     keyframes replace. Keep that offset, or it fades in off-center and
+     slides into place. */
+  [role="dialog"][data-state] {
+    --tw-enter-translate-x: -50% !important;
+    --tw-enter-translate-y: -50% !important;
+    --tw-exit-translate-x: -50% !important;
+    --tw-exit-translate-y: -50% !important;
+  }
+
   .animate-accordion-down {
     animation: none !important;
   }
